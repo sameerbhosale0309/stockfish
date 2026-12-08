@@ -1,0 +1,6 @@
+node_modules
+dist
+public/stockfish/stockfish-windows-x86-64-universal.exe
+public/stockfish/src
+public/stockfish/wiki
+public/stockfish/scripts

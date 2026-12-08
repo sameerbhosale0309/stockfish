@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "OpenReview",
+    "slug": "openreview",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#070709",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.openreview.chess",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#070709",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-asset"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "7496bf22-630b-4653-bf07-1fd5dc561410"
+      }
+    },
+    "owner": "sameer03"
+  }
+}

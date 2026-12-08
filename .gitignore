@@ -1,0 +1,21 @@
+node_modules/
+dist/
+server/dist/
+client/dist/
+.vercel/
+.env
+.env.*
+!.env.example
+mobile/.expo/
+mobile/.expo-verify-dist/
+mobile/node_modules/
+
+# Exclude 103MB Windows Stockfish executable and C++ source tree from Git pushes
+# (browser WASM stockfish-19-lite-single.js & .wasm remain tracked cleanly)
+client/public/stockfish/stockfish-windows-x86-64-universal.exe
+client/public/stockfish/src/
+client/public/stockfish/wiki/
+client/public/stockfish/scripts/
+*.log
+*.tsbuildinfo
+*.mp4
