@@ -31,10 +31,6 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => {
-    scrollRef.current?.resize();
-  }, [activeTab, activeGame]);
-
   const {
     analysis,
     isAnalyzing,
@@ -44,6 +40,11 @@ export function App() {
     stopAnalysis,
     clearAnalysis,
   } = useGameAnalysis();
+
+  const hasAnalysis = analysis !== null;
+  useEffect(() => {
+    scrollRef.current?.resize();
+  }, [activeTab, activeGame, hasAnalysis]);
 
   const handleAnalyzeInput = async (rawInput: string, preset: AnalysisDepthPreset) => {
     setLoadError(null);

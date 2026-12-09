@@ -90,7 +90,7 @@ export function MoveListPanel({ moves, currentPly, onSelectPly }: MoveListPanelP
   };
 
   return (
-    <div className="bg-[#0d0e12]/88 backdrop-blur-md border border-white/10 rounded-2xl flex flex-col overflow-hidden lg:flex-1 lg:min-h-[200px] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+    <div className="bg-[#0d0e12]/88 backdrop-blur-md border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
       <div className="px-3.5 py-2.5 border-b border-white/[0.08] flex items-center justify-between shrink-0">
         <span className="text-xs font-medium uppercase tracking-wider text-[#a1a1aa]">
           Moves
@@ -111,7 +111,9 @@ export function MoveListPanel({ moves, currentPly, onSelectPly }: MoveListPanelP
       <div
         ref={listContainerRef}
         data-lenis-prevent
-        className="relative max-h-72 lg:max-h-none lg:flex-1 lg:min-h-0 overflow-y-auto p-1.5 space-y-0.5"
+        onWheel={(e) => e.stopPropagation()}
+        onTouchMove={(e) => e.stopPropagation()}
+        className="relative h-72 lg:h-[360px] overflow-y-auto overscroll-contain p-1.5 space-y-0.5"
       >
         {rows.length === 0 ? (
           <div className="py-8 text-center text-xs text-[#8a857c]">

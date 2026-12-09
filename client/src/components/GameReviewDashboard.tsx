@@ -412,7 +412,7 @@ export function GameReviewDashboard({
       : 0;
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-x-hidden bg-[#070709] text-[#eae8e3]">
+    <div className="min-h-screen flex flex-col relative overflow-x-clip bg-[#070709] text-[#eae8e3]">
       {/* Subtle Landing-Connected Studio Glow & Faint Background Silhouettes */}
       <div
         aria-hidden="true"
@@ -691,7 +691,7 @@ export function GameReviewDashboard({
         </div>
 
         {/* Right Column: Accuracy Summary + Eval Graph + Annotated Move List */}
-        <div className="flex flex-col gap-3.5 min-w-0 lg:h-[calc(100vh-5.5rem)]">
+        <div className="flex flex-col gap-3.5 min-w-0">
           {analysis && (
             <>
               <div className="shrink-0">
