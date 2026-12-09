@@ -20,7 +20,6 @@ const ALL_NAV_ITEMS: Array<{
   ];
 
 export function SiteHeader({ activeTab, onSelectTab }: SiteHeaderProps) {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [togglePulseKey, setTogglePulseKey] = useState(0);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -54,82 +53,62 @@ export function SiteHeader({ activeTab, onSelectTab }: SiteHeaderProps) {
   };
 
   return (
-    <header ref={headerRef} className="fixed top-2.5 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-        {/* Left Brand (Visible on both Mobile & Desktop) */}
+    <header ref={headerRef} className="fixed top-5 md:top-7 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none">
+      {/* Desktop 3-Column Layout: Separated Logo Left + Frosted-Glass 3-Link Capsule Center */}
+      <div className="hidden md:grid max-w-7xl mx-auto grid-cols-[1fr_auto_1fr] items-center gap-4">
+        {/* Left: Separated Brand Logo + Name */}
+        <button
+          type="button"
+          onClick={() => onSelectTab('home')}
+          className="pointer-events-auto justify-self-start flex items-center gap-2.5 cursor-pointer text-left shrink-0 focus:outline-none"
+        >
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#070709] font-bold text-sm shadow-sm">
+            ♞
+          </span>
+          <span className="font-semibold tracking-tight text-[15px] text-white">
+            OpenReview
+          </span>
+        </button>
+
+        {/* Center: Frosted-Glass Capsule with the 3 Navigation Items */}
+        <nav
+          aria-label="Primary"
+          className="pointer-events-auto animate-nav-capsule justify-self-center flex items-center gap-1 rounded-full bg-white/[0.06] backdrop-blur-xl border border-white/20 px-2 py-1.5 shadow-[0_14px_38px_-10px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.20)]"
+        >
+          {visibleItems.map(({ id, label }, idx) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSelectTab(id)}
+              style={{ animationDelay: `${idx * 55}ms` }}
+              className="animate-nav-item px-4 py-1.5 rounded-full text-xs font-medium text-white/85 hover:text-white hover:bg-white/[0.10] transition-colors whitespace-nowrap cursor-pointer focus:outline-none"
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        {/* Right spacer to keep the capsule dead-center */}
+        <div className="justify-self-end" />
+      </div>
+
+      {/* Mobile Header Row (Brand Pill + Kinetic 3-Light-Lines Toggle) */}
+      <div className="md:hidden max-w-7xl mx-auto flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => {
             setMobileMenuOpen(false);
             onSelectTab('home');
           }}
-          className="pointer-events-auto flex items-center gap-2 sm:gap-2.5 cursor-pointer text-left shrink-0 rounded-full bg-[#070709]/60 md:bg-transparent backdrop-blur-md md:backdrop-blur-none px-2.5 py-1.5 md:p-0 border border-white/10 md:border-transparent"
+          className="pointer-events-auto flex items-center gap-2 cursor-pointer text-left shrink-0 rounded-full bg-white/[0.07] backdrop-blur-xl px-2.5 py-1.5 border border-white/20 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.16)]"
         >
-          <span className="inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-[#e4e4e7] text-[#070709] font-bold text-sm sm:text-base shadow-sm">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#070709] font-bold text-sm shadow-sm">
             ♞
           </span>
-          <span className="font-semibold tracking-tight text-sm sm:text-[15px] text-[#f4f4f5]">
+          <span className="font-semibold tracking-tight text-sm text-white">
             OpenReview
           </span>
         </button>
-
-        {/* Desktop Center Sleek Single-Row Capsule Navbar */}
-        <nav
-          aria-label="Primary"
-          onMouseLeave={() => setHoveredIndex(null)}
-          className="pointer-events-auto hidden md:block animate-nav-capsule w-[416px] rounded-full bg-white/95 backdrop-blur-xl border border-white/90 p-1.5 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.75)]"
-        >
-          <div className="relative grid grid-cols-3 items-center">
-            {/* Full-height Sliding Pill matching the rounded-full inner pill shape */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-y-0 left-0 w-1/3 rounded-full bg-[#0d1613] shadow-[0_4px_12px_-3px_rgba(13,22,19,0.55)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${hoveredIndex === null ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
-                }`}
-              style={{ transform: `translateX(${(hoveredIndex ?? 0) * 100}%)` }}
-            />
-
-            {visibleItems.map(({ id, label, Icon }, idx) => {
-              const isHovered = hoveredIndex === idx;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onMouseEnter={() => setHoveredIndex(idx)}
-                  onFocus={() => setHoveredIndex(idx)}
-                  onBlur={() => setHoveredIndex(null)}
-                  onClick={() => {
-                    setHoveredIndex(null);
-                    onSelectTab(id);
-                  }}
-                  style={{ animationDelay: `${idx * 60}ms` }}
-                  className="animate-nav-item relative z-10 h-8 sm:h-9 rounded-full flex items-center justify-center gap-1.5 px-3 cursor-pointer select-none focus:outline-none"
-                >
-                  <span
-                    className={`text-xs font-semibold tracking-tight whitespace-nowrap transition-colors duration-200 ${isHovered ? 'text-white' : 'text-[#181a1f]'
-                      }`}
-                  >
-                    {label}
-                  </span>
-                  <span
-                    className={`inline-flex items-center justify-center w-4 h-4 rounded-full transition-all duration-250 ${isHovered
-                      ? 'bg-white text-[#0d1613] scale-100 opacity-100'
-                      : 'bg-[#181a1f]/10 text-[#4b5158] scale-90 opacity-75'
-                      }`}
-                  >
-                    <Icon strokeWidth={2.2} className="w-2.5 h-2.5" />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-
-        {/* Right Status Pill (Desktop) */}
-        <div className="pointer-events-auto hidden md:flex items-center justify-end shrink-0">
-          {/* <span className="px-3 py-1.5 rounded-full border border-white/15 bg-[#0d0e12]/75 backdrop-blur-md text-[11px] text-[#b5b5be]">
-            Stockfish 19 WASM
-          </span> */}
-        </div>
 
         {/* Mobile Right: Kinetic 3-Light-Lines Menu Toggle */}
         <button
@@ -137,9 +116,9 @@ export function SiteHeader({ activeTab, onSelectTab }: SiteHeaderProps) {
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileMenuOpen}
           onClick={handleToggleMobileMenu}
-          className={`pointer-events-auto md:hidden group relative flex h-10 w-10 items-center justify-center rounded-xl border backdrop-blur-xl transition-all duration-300 cursor-pointer ${mobileMenuOpen
+          className={`pointer-events-auto group relative flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-xl transition-all duration-300 cursor-pointer ${mobileMenuOpen
             ? 'border-white/40 bg-white/15 shadow-md scale-95'
-            : 'border-white/20 bg-[#0d0e12]/85 shadow-[0_10px_28px_-8px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)] hover:border-white/35'
+            : 'border-white/20 bg-white/[0.07] shadow-[0_10px_28px_-8px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.16)] hover:border-white/35'
             }`}
         >
           {togglePulseKey > 0 && (
