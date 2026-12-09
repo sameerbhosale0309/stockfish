@@ -32,28 +32,37 @@ export function createEngineRouter(engine: StockfishNativeService): Router {
       return;
     }
 
-    const fen = typeof req.body?.fen === 'string' ? req.body.fen.trim() : '';
-    const depth = typeof req.body?.depth === 'number' ? req.body.depth : 12;
-    const multiPv = typeof req.body?.multiPv === 'number' ? req.body.multiPv : 2;
+    const rawFen = typeof req.body?.fen === 'string' ? req.body.fen.trim() : '';
+    const depth =
+      typeof req.body?.depth === 'number' && Number.isFinite(req.body.depth)
+        ? req.body.depth
+        : 12;
+    const multiPv =
+      typeof req.body?.multiPv === 'number' && Number.isFinite(req.body.multiPv)
+        ? req.body.multiPv
+        : 2;
 
-    if (!fen) {
-      res.status(400).json({ error: 'FEN is required.' });
+    if (!rawFen || rawFen.length > 128 || /[\r\n\0]/.test(rawFen)) {
+      res.status(400).json({ error: 'Invalid FEN string.' });
       return;
     }
 
+    let normalizedFen: string;
     try {
-      new Chess(fen);
+      const chess = new Chess(rawFen);
+      normalizedFen = chess.fen();
     } catch {
       res.status(400).json({ error: 'Invalid FEN string.' });
       return;
     }
 
     try {
-      const evaluation = await engine.evaluatePosition(fen, { depth, multiPv });
+      const evaluation = await engine.evaluatePosition(normalizedFen, { depth, multiPv });
       res.json({ evaluation });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Stockfish evaluation failed.';
-      res.status(500).json({ error: msg });
+      const status = msg.includes('busy') ? 503 : 500;
+      res.status(status).json({ error: msg });
     }
   });
 

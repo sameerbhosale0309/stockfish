@@ -20,10 +20,18 @@ export interface GameRepository {
   listRecent(limit?: number): Promise<SavedGameSummary[]>;
 }
 
+const MAX_SAVED_GAMES = 500;
+
 export class InMemoryGameRepository implements GameRepository {
   private readonly store = new Map<string, SavedGameSummary>();
 
   async save(game: Omit<SavedGameSummary, 'id' | 'createdAt'>): Promise<SavedGameSummary> {
+    if (this.store.size >= MAX_SAVED_GAMES) {
+      const oldestKey = this.store.keys().next().value;
+      if (oldestKey) {
+        this.store.delete(oldestKey);
+      }
+    }
     const id = crypto.randomUUID();
     const record: SavedGameSummary = {
       ...game,

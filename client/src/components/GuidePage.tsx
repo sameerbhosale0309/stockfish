@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chessboard, type Arrow, type SquareRenderer } from 'react-chessboard';
-import { ArrowLeft, ArrowRight, ChevronRight, Crosshair, Layers } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, Cpu, Crosshair, Layers } from 'lucide-react';
 import { CLASSIFICATION_META } from '../utils/classificationMeta';
 import { CLASSIFICATION_SHOWCASES } from '../utils/classificationShowcases';
 import { findCheckedKingSquare, getBoardVisualConfig } from '../utils/boardStyles';
@@ -11,6 +11,7 @@ import { type SitePageTab } from './SiteChrome';
 interface GuidePageProps {
   activeSection: Exclude<SitePageTab, 'home'>;
   onGoToAnalyzer: () => void;
+  onScrollToSection: (section: Exclude<SitePageTab, 'home'>) => void;
 }
 
 function ResignFlagIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
@@ -47,19 +48,39 @@ const STEPS = [
   },
 ];
 
-export function GuidePage({ activeSection, onGoToAnalyzer }: GuidePageProps) {
+const ENGINE_SPECS = [
+  {
+    badge: 'WASM + NNUE',
+    title: 'Stockfish 19 Local Engine',
+    description:
+      'Evaluates every position directly inside an isolated Web Worker using Stockfish 19 NNUE WebAssembly—zero queues or paywalls.',
+  },
+  {
+    badge: 'MULTI-PV 2',
+    title: 'Deterministic Depth Presets',
+    description:
+      'Clears UCI hash tables before every review and searches the top 2 candidate moves at Fast (D10), Balanced (D12), or Deep (D15).',
+  },
+  {
+    badge: 'WIN% + ACPL',
+    title: 'Calibrated Player Accuracy',
+    description:
+      'Combines win-probability shifts, sliding-window volatility weighting, and harmonic mean scoring for realistic White & Black accuracy.',
+  },
+];
+
+export function GuidePage({
+  activeSection,
+  onGoToAnalyzer,
+  onScrollToSection,
+}: GuidePageProps) {
   const [selectedCls, setSelectedCls] = useState<MoveClassification>('brilliant');
   const [hoveredCls, setHoveredCls] = useState<MoveClassification | null>(null);
   const itemRefs = useRef<Partial<Record<MoveClassification, HTMLButtonElement | null>>>({});
 
   useEffect(() => {
-    const el = document.getElementById(activeSection);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, [activeSection]);
+    onScrollToSection(activeSection);
+  }, [activeSection, onScrollToSection]);
 
   // IntersectionObserver updates the sticky desktop board smoothly as each vertical classification item scrolls into center
   useEffect(() => {
@@ -161,7 +182,7 @@ export function GuidePage({ activeSection, onGoToAnalyzer }: GuidePageProps) {
   const activeMeta = CLASSIFICATION_META[activeShowcase.classification];
 
   return (
-    <main className="relative flex-1 bg-[#070709] text-[#eae8e3]">
+    <div className="relative flex-1 bg-[#070709] text-[#eae8e3]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -204,7 +225,7 @@ export function GuidePage({ activeSection, onGoToAnalyzer }: GuidePageProps) {
         </div>
 
         {/* Section 1: Step-by-Step Workflow */}
-        <section id="how-it-works" className="scroll-mt-24 space-y-4">
+        <section id="how-it-works" className="scroll-mt-28 space-y-4">
           <div className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-[#d4d4d8]">
             <Layers className="w-4 h-4 text-white" />
             <span>3-Step Review Workflow</span>
@@ -225,10 +246,28 @@ export function GuidePage({ activeSection, onGoToAnalyzer }: GuidePageProps) {
         </section>
 
         {/* Section 2: Stockfish Engine & Deterministic Accuracy */}
+        <section id="engine" className="scroll-mt-28 space-y-4">
+          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-[#d4d4d8]">
+            <Cpu className="w-4 h-4 text-white" />
+            <span>Stockfish 19 NNUE Architecture</span>
+          </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {ENGINE_SPECS.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-white/10 bg-[#0d0e12]/90 p-6 flex flex-col gap-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+              >
+                <span className="text-xs font-mono text-[#8e8e96]">{item.badge}</span>
+                <h2 className="text-base font-semibold text-white">{item.title}</h2>
+                <p className="text-xs text-[#94949c] leading-relaxed">{item.description}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Section 3: Interactive Sticky Board + Vertical Classifications Pathway Showcase */}
-        <section id="features" className="scroll-mt-24 space-y-6">
+        <section id="features" className="scroll-mt-28 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <div className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-[#d4d4d8]">
@@ -431,6 +470,6 @@ export function GuidePage({ activeSection, onGoToAnalyzer }: GuidePageProps) {
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

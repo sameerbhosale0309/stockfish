@@ -63,6 +63,11 @@ export function LandingView({ onSubmitInput, isLoading, error }: LandingViewProp
           <img
             src="/images/knight.jpg"
             alt=""
+            width={682}
+            height={1024}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             className="animate-piece-rise absolute bottom-[-2%] left-[-2%] w-[34%] max-w-[460px] h-[86%] object-cover object-[68%_50%] brightness-110 contrast-105 mix-blend-screen drop-shadow-[0_0_28px_rgba(255,255,255,0.16)]"
             style={
               {
@@ -79,11 +84,16 @@ export function LandingView({ onSubmitInput, isLoading, error }: LandingViewProp
           <img
             src="/images/rook.jpg"
             alt=""
+            width={576}
+            height={1024}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             className="animate-piece-rise absolute bottom-[4%] left-[18%] w-[20%] max-w-[270px] h-[54%] object-cover object-center brightness-110 mix-blend-screen drop-shadow-[0_0_22px_rgba(255,255,255,0.14)]"
             style={
               {
                 '--piece-opacity': 0.4,
-                animationDelay: '220ms',
+                animationDelay: '180ms',
                 maskImage: 'radial-gradient(ellipse 62% 64% at 50% 50%, black 20%, transparent 74%)',
                 WebkitMaskImage:
                   'radial-gradient(ellipse 62% 64% at 50% 50%, black 20%, transparent 74%)',
@@ -95,11 +105,16 @@ export function LandingView({ onSubmitInput, isLoading, error }: LandingViewProp
           <img
             src="/images/oracle.jpg"
             alt=""
+            width={735}
+            height={490}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             className="animate-piece-rise absolute top-[2%] right-[13%] w-[28%] max-w-[390px] h-[56%] object-cover object-top brightness-105 mix-blend-screen drop-shadow-[0_0_26px_rgba(255,255,255,0.14)]"
             style={
               {
                 '--piece-opacity': 0.5,
-                animationDelay: '280ms',
+                animationDelay: '220ms',
                 maskImage: 'radial-gradient(ellipse 56% 62% at 60% 48%, black 22%, transparent 74%)',
                 WebkitMaskImage:
                   'radial-gradient(ellipse 56% 62% at 60% 48%, black 22%, transparent 74%)',
@@ -111,11 +126,16 @@ export function LandingView({ onSubmitInput, isLoading, error }: LandingViewProp
           <img
             src="/images/queen.jpg"
             alt=""
+            width={576}
+            height={1024}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             className="animate-piece-rise absolute bottom-[-2%] right-[-1%] w-[30%] max-w-[410px] h-[80%] object-cover object-[64%_50%] brightness-110 contrast-105 mix-blend-screen drop-shadow-[0_0_28px_rgba(255,255,255,0.16)]"
             style={
               {
                 '--piece-opacity': 0.55,
-                animationDelay: '160ms',
+                animationDelay: '140ms',
                 maskImage: 'radial-gradient(ellipse 50% 70% at 60% 52%, black 22%, transparent 74%)',
                 WebkitMaskImage:
                   'radial-gradient(ellipse 50% 70% at 60% 52%, black 22%, transparent 74%)',
@@ -128,8 +148,7 @@ export function LandingView({ onSubmitInput, isLoading, error }: LandingViewProp
         <div className="relative z-10 max-w-[700px] w-full mx-auto px-5 sm:px-6 pt-20 pb-5 md:py-10 flex flex-col items-center">
           <h1
             aria-label="Unlimited chess game review, without the paywall"
-            style={{ animationDelay: '240ms' }}
-            className="animate-hero-rise text-center text-[clamp(1.38rem,5.9vw,1.78rem)] sm:text-[44px] md:text-[48px] font-bold tracking-tight text-white leading-[1.16] sm:leading-[1.12] [text-wrap:balance]"
+            className="animate-hero-title text-center text-[clamp(1.38rem,5.9vw,1.78rem)] sm:text-[44px] md:text-[48px] font-bold tracking-tight text-white leading-[1.16] sm:leading-[1.12] [text-wrap:balance]"
           >
             <span aria-hidden="true">
               {renderPixelHybridText('Unlimited chess game review,')}
@@ -141,7 +160,7 @@ export function LandingView({ onSubmitInput, isLoading, error }: LandingViewProp
           </h1>
 
           <p
-            style={{ animationDelay: '340ms' }}
+            style={{ animationDelay: '100ms' }}
             className="animate-hero-rise mt-3 sm:mt-4 text-center text-[13px] sm:text-[14.5px] text-[#a1a1aa] leading-relaxed max-w-[330px] sm:max-w-[520px] [text-wrap:balance]"
           >
             Paste a Chess.com URL, Lichess link, or PGN for Stockfish 19 analysis
@@ -150,7 +169,7 @@ export function LandingView({ onSubmitInput, isLoading, error }: LandingViewProp
           {/* Architectural Game Review Input Console */}
           <form
             onSubmit={handleSubmit}
-            style={{ animationDelay: '430ms' }}
+            style={{ animationDelay: '170ms' }}
             className="animate-hero-rise mt-5 sm:mt-8 w-full max-w-[600px] rounded-2xl border border-white/15 bg-[#0e0f13]/92 backdrop-blur-md p-3.5 sm:p-6 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)]"
           >
             <div className="flex items-center justify-between gap-2 mb-2">

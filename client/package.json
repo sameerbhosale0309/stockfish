@@ -10,6 +10,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
     "chess.js": "^1.4.0",
     "locomotive-scroll": "^5.1.2",
     "lucide-react": "^1.89.0",

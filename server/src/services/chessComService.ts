@@ -22,6 +22,20 @@ interface ChessComArchivesListResponse {
 }
 
 const USER_AGENT = 'OpenReview-ChessAnalyzer/1.0 (https://github.com/openreview-chess)';
+const FETCH_TIMEOUT_MS = 8000;
+
+function isTrustedChessComArchiveUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === 'https:' && parsed.hostname === 'api.chess.com';
+  } catch {
+    return false;
+  }
+}
+
+function isValidChessComUsername(username: string): boolean {
+  return /^[a-zA-Z0-9_-]{1,64}$/.test(username);
+}
 
 function parseYearMonth(dateHeader?: string): { year: string; month: string } | null {
   if (!dateHeader) return null;
@@ -31,11 +45,16 @@ function parseYearMonth(dateHeader?: string): { year: string; month: string } | 
 }
 
 async function fetchArchiveByUrl(archiveUrl: string, gameId: string): Promise<string | null> {
+  if (!isTrustedChessComArchiveUrl(archiveUrl)) {
+    return null;
+  }
+
   const response = await fetch(archiveUrl, {
     headers: {
       Accept: 'application/json',
       'User-Agent': USER_AGENT,
     },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -53,6 +72,9 @@ async function fetchFromPlayerArchive(
   month: string,
   gameId: string
 ): Promise<string | null> {
+  if (!isValidChessComUsername(username)) {
+    return null;
+  }
   const archiveUrl = `https://api.chess.com/pub/player/${encodeURIComponent(
     username.toLowerCase()
   )}/games/${year}/${month}`;
@@ -63,6 +85,9 @@ async function fetchFromPlayerArchivesList(
   username: string,
   gameId: string
 ): Promise<string | null> {
+  if (!isValidChessComUsername(username)) {
+    return null;
+  }
   const listUrl = `https://api.chess.com/pub/player/${encodeURIComponent(
     username.toLowerCase()
   )}/games/archives`;
@@ -72,6 +97,7 @@ async function fetchFromPlayerArchivesList(
       Accept: 'application/json',
       'User-Agent': USER_AGENT,
     },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -96,8 +122,12 @@ export async function fetchChessComPgn(
   gameType: 'live' | 'daily',
   usernameHint?: string
 ): Promise<string> {
+  if (!/^\d{1,20}$/.test(gameId)) {
+    throw new Error('Invalid Chess.com game ID.');
+  }
+
   // 1. Prefer official Chess.com PubAPI when username is supplied in the URL (?username=...)
-  if (usernameHint) {
+  if (usernameHint && isValidChessComUsername(usernameHint)) {
     const pgnFromHint = await fetchFromPlayerArchivesList(usernameHint, gameId);
     if (pgnFromHint) {
       return pgnFromHint;
@@ -114,6 +144,7 @@ export async function fetchChessComPgn(
       Accept: 'application/json',
       'User-Agent': USER_AGENT,
     },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
 
   if (!callbackRes.ok) {

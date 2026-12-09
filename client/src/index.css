@@ -97,10 +97,21 @@
   }
 }
 
+@keyframes heroTitleIn {
+  0% {
+    opacity: 1;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes heroRiseIn {
   0% {
-    opacity: 0;
-    transform: translateY(24px) scale(0.988);
+    opacity: 0.01;
+    transform: translateY(18px) scale(0.99);
   }
   100% {
     opacity: 1;
@@ -109,12 +120,17 @@
 }
 
 .animate-piece-rise {
-  animation: pieceRiseIn 1000ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pieceRiseIn 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
 }
 
+.animate-hero-title {
+  animation: heroTitleIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform;
+}
+
 .animate-hero-rise {
-  animation: heroRiseIn 880ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: heroRiseIn 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
 }
 
@@ -169,6 +185,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-piece-rise,
+  .animate-hero-title,
   .animate-hero-rise,
   .animate-nav-capsule,
   .animate-nav-item,

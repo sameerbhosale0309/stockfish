@@ -207,6 +207,10 @@ export class StockfishNativeService {
       };
 
       if (active.fen && active.depth && active.multiPv) {
+        if (this.evalCache.size >= 500) {
+          const oldestKey = this.evalCache.keys().next().value;
+          if (oldestKey) this.evalCache.delete(oldestKey);
+        }
         const cacheKey = `${active.fen}@d${active.depth}:pv${active.multiPv}`;
         this.evalCache.set(cacheKey, evaluation);
       }
@@ -295,14 +299,21 @@ export class StockfishNativeService {
     fen: string,
     options: { depth?: number; multiPv?: number } = {}
   ): Promise<NativeEvaluation> {
+    if (!fen || fen.length > 128 || /[\r\n\0]/.test(fen)) {
+      throw new Error('Invalid FEN string.');
+    }
     await this.ensureProcess();
 
-    const depth = Math.max(1, Math.min(24, Math.round(options.depth ?? 12)));
+    const depth = Math.max(1, Math.min(20, Math.round(options.depth ?? 12)));
     const multiPv = Math.max(1, Math.min(4, Math.round(options.multiPv ?? 2)));
     const cacheKey = `${fen}@d${depth}:pv${multiPv}`;
 
     const cached = this.evalCache.get(cacheKey);
     if (cached) return cached;
+
+    if (this.queue.length >= 50) {
+      throw new Error('Engine is busy. Please retry in a moment.');
+    }
 
     return new Promise<NativeEvaluation>((resolve, reject) => {
       this.queue.push({

@@ -38,6 +38,9 @@ function extractChessComUsername(rawUrl: string): string | undefined {
 }
 
 export function detectGameInput(rawInput: string): ParsedInputSource {
+  if (rawInput.length > 100_000) {
+    throw new Error('Input is too large. Paste a single chess game URL or PGN.');
+  }
   const trimmed = rawInput.trim();
   if (!trimmed) {
     throw new Error('Paste a Chess.com URL, Lichess URL, or PGN to begin.');
@@ -145,6 +148,14 @@ async function fetchChessComPubDirect(username: string, gameId: string): Promise
   const recentArchives = [...(listData.archives ?? [])].reverse().slice(0, 6);
 
   for (const archiveUrl of recentArchives) {
+    try {
+      const parsedArchive = new URL(archiveUrl);
+      if (parsedArchive.protocol !== 'https:' || parsedArchive.hostname !== 'api.chess.com') {
+        continue;
+      }
+    } catch {
+      continue;
+    }
     const archiveRes = await fetch(archiveUrl, { headers: { Accept: 'application/json' } });
     if (!archiveRes.ok) continue;
     const archiveData = (await archiveRes.json()) as {

@@ -1,4 +1,8 @@
 export async function fetchLichessPgn(gameId: string): Promise<string> {
+  if (!/^[a-zA-Z0-9]{8}$/.test(gameId)) {
+    throw new Error('Invalid Lichess game ID.');
+  }
+
   const url = `https://lichess.org/game/export/${encodeURIComponent(
     gameId
   )}?clocks=true&evals=false&opening=true`;
@@ -8,6 +12,7 @@ export async function fetchLichessPgn(gameId: string): Promise<string> {
       Accept: 'application/x-chess-pgn',
       'User-Agent': 'OpenReview-ChessAnalyzer/1.0',
     },
+    signal: AbortSignal.timeout(8000),
   });
 
   if (response.status === 404) {

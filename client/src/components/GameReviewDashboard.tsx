@@ -429,6 +429,10 @@ export function GameReviewDashboard({
         <img
           src="/images/knight.jpg"
           alt=""
+          width={682}
+          height={1024}
+          loading="lazy"
+          decoding="async"
           className="absolute bottom-[-4%] left-[-4%] w-[24%] max-w-[340px] h-[68%] object-cover object-[68%_50%] opacity-[0.09] mix-blend-screen"
           style={{
             maskImage: 'radial-gradient(ellipse 55% 68% at 62% 52%, black 20%, transparent 74%)',
@@ -439,6 +443,10 @@ export function GameReviewDashboard({
         <img
           src="/images/oracle.jpg"
           alt=""
+          width={735}
+          height={490}
+          loading="lazy"
+          decoding="async"
           className="absolute top-[6%] right-[-3%] w-[22%] max-w-[320px] h-[50%] object-cover object-top opacity-[0.08] mix-blend-screen"
           style={{
             maskImage: 'radial-gradient(ellipse 56% 62% at 50% 48%, black 20%, transparent 74%)',

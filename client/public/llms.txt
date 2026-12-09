@@ -1,0 +1,15 @@
+# OpenReview
+
+> OpenReview is a free, open-access chess game review web application powered locally by Stockfish 19 NNUE WebAssembly, providing Chess.com-style move classifications, player accuracy calculations, win-probability charts, and interactive variation analysis without a paywall or account requirement.
+
+## Core Capabilities
+
+- [Analyzer Home](https://openreview.app/): Paste any Chess.com game URL, Lichess game URL, or raw PGN for instant local Stockfish 19 review.
+- [How It Works](https://openreview.app/#how-it-works): Three-step workflow from game URL or PGN import to interactive tactical review.
+- [Engine Architecture](https://openreview.app/#engine): Client-side Stockfish 19 Lite NNUE WebAssembly evaluation with deterministic UCI hash resets and MultiPV 2 scoring.
+- [Move Classifications](https://openreview.app/#features): Interactive visual guide covering Brilliant, Great, Best, Good, Inaccuracy, Mistake, Miss, and Blunder badges.
+
+## API Endpoints
+
+- [Game Fetch API](https://openreview.app/api/games/fetch): POST endpoint normalizing Chess.com links, Lichess URLs, and raw PGN strings.
+- [Games Health Check](https://openreview.app/api/games/health): GET health status endpoint for the OpenReview API service.

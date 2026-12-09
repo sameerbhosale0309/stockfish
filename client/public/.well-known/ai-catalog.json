@@ -1,0 +1,19 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "OpenReview",
+    "identifier": "openreview.app"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:openreview.app:content:llms-txt",
+      "displayName": "OpenReview AI Summary",
+      "type": "text/plain",
+      "url": "https://openreview.app/llms.txt",
+      "representativeQueries": [
+        "How does OpenReview analyze Chess.com or Lichess games?",
+        "Does OpenReview run Stockfish 19 locally?"
+      ]
+    }
+  ]
+}

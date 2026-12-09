@@ -58,6 +58,32 @@ function validateAndNormalizePgn(
   };
 }
 
+const MAX_INPUT_CHARS = 100_000;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ALLOWED_SOURCE_HOSTS = new Set(['chess.com', 'www.chess.com', 'lichess.org', 'www.lichess.org']);
+
+function validateOptionalSourceUrl(rawUrl: unknown): string | undefined {
+  if (rawUrl === undefined || rawUrl === null || rawUrl === '') {
+    return undefined;
+  }
+  if (typeof rawUrl !== 'string' || rawUrl.length > 512) {
+    throw new Error('Invalid sourceUrl format.');
+  }
+  const parsed = new URL(rawUrl);
+  if (parsed.protocol !== 'https:' || !ALLOWED_SOURCE_HOSTS.has(parsed.hostname.toLowerCase())) {
+    throw new Error('sourceUrl must be an HTTPS Chess.com or Lichess URL.');
+  }
+  return parsed.toString();
+}
+
+function validateAccuracy(raw: unknown): number | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 0 || raw > 100) {
+    throw new Error('Accuracy values must be numbers between 0 and 100.');
+  }
+  return Math.round(raw * 10) / 10;
+}
+
 export function createGamesRouter(repository: GameRepository): Router {
   const router = Router();
 
@@ -67,6 +93,10 @@ export function createGamesRouter(repository: GameRepository): Router {
 
   router.post('/fetch', async (req, res) => {
     const rawInput = typeof req.body?.input === 'string' ? req.body.input : '';
+    if (rawInput.length > MAX_INPUT_CHARS) {
+      res.status(413).json({ error: 'Input exceeds maximum allowed size.' });
+      return;
+    }
 
     try {
       const detected = detectGameInput(rawInput);
@@ -99,24 +129,51 @@ export function createGamesRouter(repository: GameRepository): Router {
   });
 
   router.post('/', async (req, res) => {
-    const { source, sourceUrl, pgn, white, black, whiteAccuracy, blackAccuracy } = req.body ?? {};
-    if (!pgn || !white || !black) {
+    const body = req.body ?? {};
+    const rawPgn = typeof body.pgn === 'string' ? body.pgn.trim() : '';
+    const rawWhite = typeof body.white === 'string' ? body.white.trim().slice(0, 80) : '';
+    const rawBlack = typeof body.black === 'string' ? body.black.trim().slice(0, 80) : '';
+    const source: 'chesscom' | 'lichess' | 'pgn' =
+      body.source === 'chesscom' || body.source === 'lichess' || body.source === 'pgn'
+        ? body.source
+        : 'pgn';
+
+    if (!rawPgn || !rawWhite || !rawBlack) {
       res.status(400).json({ error: 'pgn, white, and black are required.' });
       return;
     }
-    const saved = await repository.save({
-      source: source || 'pgn',
-      sourceUrl,
-      pgn,
-      white,
-      black,
-      whiteAccuracy,
-      blackAccuracy,
-    });
-    res.status(201).json({ game: saved });
+    if (rawPgn.length > MAX_INPUT_CHARS) {
+      res.status(413).json({ error: 'PGN exceeds maximum allowed size.' });
+      return;
+    }
+
+    try {
+      validateAndNormalizePgn(rawPgn, source);
+      const safeSourceUrl = validateOptionalSourceUrl(body.sourceUrl);
+      const whiteAccuracy = validateAccuracy(body.whiteAccuracy);
+      const blackAccuracy = validateAccuracy(body.blackAccuracy);
+
+      const saved = await repository.save({
+        source,
+        sourceUrl: safeSourceUrl,
+        pgn: rawPgn,
+        white: rawWhite,
+        black: rawBlack,
+        whiteAccuracy,
+        blackAccuracy,
+      });
+      res.status(201).json({ game: saved });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Invalid game payload.';
+      res.status(400).json({ error: message });
+    }
   });
 
   router.get('/:id', async (req, res) => {
+    if (!UUID_REGEX.test(req.params.id)) {
+      res.status(400).json({ error: 'Invalid game ID format.' });
+      return;
+    }
     const found = await repository.findById(req.params.id);
     if (!found) {
       res.status(404).json({ error: 'Saved game not found.' });
